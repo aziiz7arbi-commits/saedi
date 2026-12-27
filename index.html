@@ -268,8 +268,8 @@ function angle(){return Math.atan2(car.b.y-car.a.y,car.b.x-car.a.x)}
 function local(x,y){const t=angle(),{a,b}=car,mx=(a.x+b.x)/2,my=(a.y+b.y)/2;return{x:mx+x*Math.cos(t)-y*Math.sin(t),y:my+x*Math.sin(t)+y*Math.cos(t)}}
 function headPos(){return (PH[carSel]?local(2,PH[carSel].head||-73):local(8,-92))}
 function end(why){state='over';gas=brk=false;
- newBest=!flew&&dist>best&&dist>0;if(!flew&&dist>best){best=dist;try{localStorage.setItem('hillBest',best)}catch(e){}}
- const run=++runId;setTimeout(()=>{if(run!=runId||state!='over')return;$('rt').textContent=why;$('rt').style.color=ov>=5.5?'#ff3b30':'';$('rd').textContent=dist;$('rc').textContent=coins;$('rf').textContent=tflips;const r=$('rbest');r.textContent=newBest?'🏆 رقم قياسي جديد!':`أفضل مسافة: ${best} م`;r.className=newBest?'new':'';$('res').classList.add('on');if(!flew)askRecord(dist)},ov>=5.5?3600:crash?2600:700)}
+ newBest=dist>best&&dist>0;if(dist>best){best=dist;try{localStorage.setItem('hillBest',best)}catch(e){}}
+ const run=++runId;setTimeout(()=>{if(run!=runId||state!='over')return;$('rt').textContent=why;$('rt').style.color=ov>=5.5?'#ff3b30':'';$('rd').textContent=dist;$('rc').textContent=coins;$('rf').textContent=tflips;const r=$('rbest');r.textContent=newBest?'🏆 رقم قياسي جديد!':`أفضل مسافة: ${best} م`;r.className=newBest?'new':'';$('res').classList.add('on');askRecord(dist)},ov>=5.5?3600:crash?2600:700)}
 let runId=0;
 function beep(f,d,v){if(!ac||muted)return;const o=ac.createOscillator(),k=ac.createGain(),t=ac.currentTime;o.frequency.value=f;k.gain.setValueAtTime(v,t);k.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(k).connect(ac.destination);o.start();o.stop(t+d+.02)}
 

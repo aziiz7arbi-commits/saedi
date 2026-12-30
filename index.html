@@ -10,8 +10,15 @@
 <script>
 // تطبيق الشاشة الرئيسية في الآيفون ذاكرته منفصلة عن سفاري، فننقل له الرصيد والمشتريات أول مرة
 const APP=navigator.standalone===true||matchMedia('(display-mode:standalone)').matches;
-try{const h=location.hash;if(h.startsWith('#s=')){if(APP){if(!localStorage.getItem('saediShop')){const o=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(h.slice(3).replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))));for(const k in o)if(/^(hill|saedi|rl)/.test(k)&&typeof o[k]=='string')localStorage.setItem(k,o[k])}}
- else history.replaceState(null,'',location.pathname+location.search)}}catch(e){}
+// كل حفظ قديم ينمسح مرة وحدة ويبدأ اللاعب من جديد (v:2 علامة الحفظ الجديد)، ويبقى الاسم ولوحة الصدارة وزر الكلام
+try{const L=localStorage,h=location.hash,v2=t=>{try{const s=JSON.parse(t);return!!(s&&s.own&&s.v>=2)}catch(e){return false}};
+ if(!v2(L.getItem('saediShop'))){let o=null;if(APP&&h.startsWith('#s='))try{o=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(h.slice(3).replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))))}catch(e){}
+  const ks=Object.keys(L).filter(k=>/^(hill|saedi|rl)/.test(k)&&!/^(saediName|saediBoard|saediBoardRL|hillTalk)$/.test(k)),old={};for(const k of ks)old[k]=L.getItem(k);
+  if(old.saediShop&&!L.getItem('oldSave'))try{L.setItem('oldSave',JSON.stringify(old))}catch(e){}
+  for(const k of ks)L.removeItem(k);
+  if(o&&v2(o.saediShop)){for(const k in o)if(/^(hill|saedi|rl)/.test(k)&&typeof o[k]=='string')L.setItem(k,o[k])}
+  else L.setItem('saediShop','{"m":0,"own":{"car":[],"who":[],"wear":[]},"v":2}')}
+ if(!APP&&h.startsWith('#s='))history.replaceState(null,'',location.pathname+location.search)}catch(e){}
 </script>
 <style>
 html,body{margin:0;height:100%;overflow:hidden;background:#6db8ef;font-family:system-ui,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -2640,7 +2647,7 @@ let kpT=0;function kidPane(paint){const B=BOY[who],c=B?kCat(who):'';document.bod
 })();
 // ===== المحفظة والمتجر =====
 const RY=$('res').querySelector('svg').outerHTML,IC=n=>'<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-'+n+'"/></svg>';
-let shop={m:0,own:{car:[],who:[],wear:[]}};try{const s=JSON.parse(localStorage.getItem('saediShop'));if(s&&s.own)shop=s}catch(e){}
+let shop={m:0,own:{car:[],who:[],wear:[]},v:2};try{const s=JSON.parse(localStorage.getItem('saediShop'));if(s&&s.own)shop=s}catch(e){}
 const SHOP={car:{box:'garage',w:'السيارة',price:k=>({octane:2000,fennec:2000,raptor:1150,defender:1000,jeep:850,cherokee:16,conti:1500,shas:900,ferrari:1200,behb:800,camry:900,gtr:1000,wran:850})[k]||900},who:{box:'people',w:'الشخصية',price:()=>150},wear:{box:'wear',w:'الطقم',price:()=>100},kb:{box:'kwb',w:'اللبس',price:()=>100},kt:{box:'kwt1',w:'اللبس',price:()=>100},hat:{box:'hats',w:'القبعة',price:()=>100}};if(shop.vip&&!shop.own.hat)shop.own.hat=HATS.map(h=>h[0]);for(const[c,k]of[['kb','kb_white'],['kt','kt_white'],['hat','none']])if(!Array.isArray(shop.own[c])||!shop.own[c].length)shop.own[c]=[k];
 const kids=cat=>[...$(SHOP[cat].box).children,...(cat=='car'?$('rlg').children:[]),...(cat=='who'?[...$('boys').children,...$('tots').children]:[])];const saveShop=()=>{try{localStorage.setItem('saediShop',JSON.stringify(shop))}catch(e){}};
 // أول سيارة مجانية، ما عدا سيارات rocket league

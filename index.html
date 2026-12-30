@@ -211,7 +211,7 @@ body.intro #over{pointer-events:none}body.intro #hud{transform:translateY(-70px)
 @media(prefers-reduced-motion:reduce){#go::before{animation:none}#box,#hud,#hero,#tabs,#go{transition:none!important}}
 @media(max-width:350px) and (orientation:portrait){.tab span{font-size:10px}.tab{flex:1 1 auto}}
 body.sron #box,body.pvon #box{visibility:hidden!important}
-#gas,.sra{margin-right:var(--sr)}#brk,.sra,#pvz{margin-left:var(--sl)}.srt{left:calc(12px + var(--sl));right:calc(12px + var(--sr))}.srb,#pvp{margin-right:max(var(--sr),0px)}.ov{padding:calc(16px + var(--st)) calc(16px + var(--sr)) calc(16px + var(--sb)) calc(16px + var(--sl));box-sizing:border-box}
+body.pc .ped{display:none}#gas,.sra{margin-right:var(--sr)}#brk,.sra,#pvz{margin-left:var(--sl)}.srt{left:calc(12px + var(--sl));right:calc(12px + var(--sr))}.srb,#pvp{margin-right:max(var(--sr),0px)}.ov{padding:calc(16px + var(--st)) calc(16px + var(--sr)) calc(16px + var(--sb)) calc(16px + var(--sl));box-sizing:border-box}
 @media(orientation:portrait){.srb,#pvp{margin:auto}}@media(max-height:480px){.ov{padding-top:calc(8px + var(--st));padding-bottom:calc(8px + var(--sb))}}
 </style>
 </head>
@@ -389,7 +389,7 @@ function buildBoost(c){const n=c.sampleRate*2,b=c.createBuffer(1,n,c.sampleRate)
  s.connect(bp).connect(out);s.connect(lo).connect(gl_).connect(out);s.connect(hi).connect(gh).connect(out);const ol=c.createBiquadFilter();ol.type='lowpass';ol.frequency.value=180;o.connect(ol).connect(og).connect(out);out.gain.value=0;out.connect(masterBus(c));s.start();o.start();
  let was=false;return(on,t)=>{const k=Math.min(1,kmh_()/260);bp.frequency.setTargetAtTime(480+k*620,t,.12);o.frequency.setTargetAtTime(46+k*20,t,.1);out.gain.setTargetAtTime(on?.62:0,t,on?.025:.07);if(on&&!was)noise(.28,2600,600,.22);was=on}}
 // عداد التيربو الدائري
-function rlHud(){const gh=$('gas').offsetHeight||143,now=performance.now();let x=W-SR-57,y=H-SB-gh-74;if(y-46<ST+150){x=W-SR-150;y=H-SB-62}const v=boost/100,a0=Math.PI*.75,L=Math.PI*1.5,hit=Math.max(0,1-(now-padHit)/260),R0=35;
+function rlHud(){const gh=document.body.classList.contains('pc')?-12:$('gas').offsetHeight||143,now=performance.now();let x=W-SR-57,y=H-SB-gh-74;if(y-46<ST+150){x=W-SR-150;y=H-SB-62}const v=boost/100,a0=Math.PI*.75,L=Math.PI*1.5,hit=Math.max(0,1-(now-padHit)/260),R0=35;
  g.save();g.translate(x,y);if(boosting)g.translate((Math.random()-.5)*2,(Math.random()-.5)*2);g.scale(1+hit*.1,1+hit*.1);circ(0,0,R0+8,'#0b1020e6');g.lineCap='butt';g.lineWidth=9;g.strokeStyle='#ffffff20';g.beginPath();g.arc(0,0,R0,a0,a0+L);g.stroke();
  if(v>0){g.strokeStyle=grad(-R0,R0,R0,-R0,'#ff4a00','#ff9a1a','#ffe27a');if(boosting){g.shadowColor='#ff8a1a';g.shadowBlur=14}g.beginPath();g.arc(0,0,R0,a0,a0+L*v);g.stroke();g.shadowBlur=0}
  g.strokeStyle='#0b1020';g.lineWidth=1.6;for(let i=1;i<12;i++){const t=a0+L*i/12;g.beginPath();g.moveTo(Math.cos(t)*(R0-5),Math.sin(t)*(R0-5));g.lineTo(Math.cos(t)*(R0+5),Math.sin(t)*(R0+5));g.stroke()}
@@ -2002,6 +2002,7 @@ function hold(el,set){const up=()=>{set(false);el.classList.remove('on')};
  el.addEventListener('pointerdown',e=>{e.preventDefault();try{el.setPointerCapture(e.pointerId)}catch(_){}set(state=='play');el.classList.add('on')});
  ['pointerup','pointercancel','lostpointercapture'].forEach(n=>el.addEventListener(n,up))}
 hold($('gas'),v=>gas=v);
+{const q=matchMedia('(hover:hover) and (pointer:fine)'),B=document.body.classList,f=()=>B.toggle('pc',q.matches);f();q.addEventListener&&q.addEventListener('change',f);addEventListener('pointerdown',e=>{if(e.pointerType=='touch')B.remove('pc')},true)}
 $('gas').addEventListener('pointerdown',e=>{if(state!='play'||paused||!rlOn())return;const n=e.timeStamp;if(n-rlTap<400){turbo=tapB=true;turboT=.3;rlTap=-1e9}else rlTap=n});for(const n of['pointerup','pointercancel','lostpointercapture'])$('gas').addEventListener(n,()=>{if(tapB)turbo=false});
 {const sp=(e,v)=>{if(e.code!='Space'||e.target&&e.target.tagName=='INPUT'||state!='play'||paused||!rlOn())return;e.preventDefault();turbo=v;if(v){tapB=false;if(!e.repeat)turboT=.12}};addEventListener('keydown',e=>sp(e,true));addEventListener('keyup',e=>{if(e.code=='Space')turbo=false;sp(e,false)})}hold($('brk'),v=>brk=v);
 const key=(e,v)=>{if(e.target&&e.target.tagName=='INPUT')return;if(e.code=='KeyD'||e.key=='ArrowRight'||e.key=='ArrowUp')gas=v;if(e.code=='KeyA'||e.key=='ArrowLeft'||e.key=='ArrowDown')brk=v};
